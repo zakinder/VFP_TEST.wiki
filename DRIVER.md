@@ -19,7 +19,6 @@ protected int     id;
 
 
 # NEW CONSTRUCT
-In this phase, config the dut interface handle through get method.
 ```SystemVerilog
 function new (string name, uvm_component parent);
     super.new(name, parent);
@@ -31,8 +30,10 @@ In this phase, config the dut interface handle through get method.
 ```SystemVerilog
 function void build_phase (uvm_phase phase);
     super.build_phase(phase);
-    if (!uvm_config_db#(virtual d5m_camera_if)::get(this, "", "d5m_camera_vif", d5m_camera_vif))
-        `uvm_fatal("NOVIF", {"virtual interface must be set for: ",get_full_name(), ".d5m_camera_vif"});
+    if (!uvm_config_db#(virtual d5m_camera_if)::get
+            (this, "", "d5m_camera_vif", d5m_camera_vif))
+    `uvm_fatal("NOVIF", {"virtual interface must be set for: 
+        ",get_full_name(), ".d5m_camera_vif"});
 endfunction: build_phase
 ```
 
