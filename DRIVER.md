@@ -105,8 +105,8 @@ In this method, write/read axi4 address channel.
 ```SystemVerilog
 virtual protected task axi4_address (d5m_trans d5m_tx);
     case (d5m_tx.d5m_txn)
-        AXI4_WRITE : drive_write_address_channel(d5m_tx);
-        AXI4_READ  : drive_read_address_channel(d5m_tx)
+        AXI4_WRITE : axi4_write_address(d5m_tx);
+        AXI4_READ  : axi4_wread_address(d5m_tx)
     endcase
 endtask: axi4_address
 ```
@@ -121,8 +121,8 @@ virtual protected task axi4_data (d5m_trans d5m_tx);
     bit err;
     rw_data = d5m_tx.axi4_lite.data;
     case (d5m_tx.d5m_txn)
-        AXI4_WRITE : drive_write_data_channel(d5m_tx);
-        AXI4_READ  : drive_read_data_channel(rw_data, err);
+        AXI4_WRITE : axi4_write_data(d5m_tx);
+        AXI4_READ  : axi4_read_data(rw_data, err);
     endcase    
 endtask: axi4_data
 ```
@@ -133,32 +133,32 @@ In this method, d5m read/write frame rgb pixel per transaction.
 ```SystemVerilog
 virtual protected task d5m_pixel (d5m_trans d5m_tx);
     case (d5m_tx.d5m_txn)
-        D5M_WRITE  : d5m_data_phase(d5m_tx);
-        IMAGE_READ : read_d5m_phase(d5m_tx);
+        D5M_WRITE  : d5m_write_pixel_data(d5m_tx);
+        IMAGE_READ : d5m_read_pixel_data(d5m_tx);
     endcase
 endtask: d5m_pixel
 ```
 
 
 
-# D5M DATA PHASE
-In this method, write data to d5m camera mod.
+# D5M WRITE PIXEL DATA
+In this method, write data to d5m camera mod. 
 ```SystemVerilog
-virtual protected task d5m_data_phase (d5m_trans d5m_tx);
+virtual protected task d5m_write_pixel_data (d5m_trans d5m_tx);
     d5m_camera_vif.d5p.iReadyToRead   <= 1'b0;
     d5m_camera_vif.d5p.iImageTypeTest <= d5m_tx.d5p.iImageTypeTest;
     d5m_camera_vif.d5p.rgb            <= d5m_tx.d5p.rgb;
     d5m_camera_vif.d5p.fvalid         <= d5m_tx.d5p.fvalid;
     d5m_camera_vif.d5p.lvalid         <= d5m_tx.d5p.lvalid;
-endtask: d5m_data_phase
+endtask: d5m_write_pixel_data
 ```
 
 
-
-# READ D5M PHASE
+ 
+# D5M READ PIXEL DATA
 In this method, config test type during read operation and wait for end of frame pulse.
 ```SystemVerilog
-virtual protected task read_d5m_phase(d5m_trans d5m_tx);
+virtual protected task d5m_read_pixel_data(d5m_trans d5m_tx);
         @(posedge d5m_camera_vif.clkmm);
         d5m_camera_vif.d5p.iImageTypeTest  <= 1'b0;
         d5m_camera_vif.d5p.iReadyToRead    <= 1'b1;
@@ -166,7 +166,7 @@ virtual protected task read_d5m_phase(d5m_trans d5m_tx);
         @(posedge d5m_camera_vif.clkmm);
             if (d5m_camera_vif.d5m.eof) break;
     end
-endtask: read_d5m_phase
+endtask: d5m_read_pixel_data
 ```
 
 
@@ -175,8 +175,8 @@ endtask: read_d5m_phase
 
 
 # AXI4 WRITE ADDRESS
-```SystemVerilog
-virtual protected task drive_write_address_channel (d5m_trans d5m_tx);
+```SystemVerilog 
+virtual protected task axi4_write_address (d5m_trans d5m_tx);
     int axi_lite_ctr;
     d5m_camera_vif.axi4.AWADDR  <= {8'h0, d5m_tx.axi4_lite.addr};
     d5m_camera_vif.axi4.AWPROT  <= 3'h0;
@@ -189,13 +189,13 @@ virtual protected task drive_write_address_channel (d5m_trans d5m_tx);
     if (axi_lite_ctr == 62) begin
         `uvm_error("axi_lite_master_driver","AWVALID timeout");
     end    
-endtask: drive_write_address_channel
+endtask: axi4_write_address
 ```
 
 
-# AXI4 WRITE DATA
+# AXI4 WRITE DATA 
 ```SystemVerilog
-virtual protected task drive_write_data_channel (d5m_trans d5m_tx);
+virtual protected task axi4_write_data (d5m_trans d5m_tx);
     int axi_lite_ctr;
     d5m_camera_vif.axi4.WDATA  <= d5m_tx.axi4_lite.data;
     d5m_camera_vif.axi4.WSTRB  <= 4'hf;
@@ -230,13 +230,13 @@ virtual protected task drive_write_data_channel (d5m_trans d5m_tx);
         d5m_camera_vif.axi4.BREADY <= d5m_camera_vif.axi4.BVALID;
         @(posedge d5m_camera_vif.clkmm);
     end
-endtask: drive_write_data_channel
+endtask: axi4_write_data
 ```
 
 
 # AXI4 WREAD ADDRESS
-```SystemVerilog
-virtual protected task drive_read_address_channel (d5m_trans d5m_tx);
+```SystemVerilog 
+virtual protected task axi4_wread_address (d5m_trans d5m_tx);
     int axi_lite_ctr;
     d5m_camera_vif.axi4.ARADDR  <= {8'h0, d5m_tx.axi4_lite.addr};
     d5m_camera_vif.axi4.ARPROT  <= 3'h0;
@@ -252,13 +252,13 @@ virtual protected task drive_read_address_channel (d5m_trans d5m_tx);
         d5m_camera_vif.axi4.ARADDR  <= 8'h0;
         d5m_camera_vif.axi4.ARPROT  <= 3'h0;
         d5m_camera_vif.axi4.ARVALID <= 1'b0;    
-endtask: drive_read_address_channel
+endtask: axi4_wread_address
 ```
 
-# AXI4 READ DATA
+# AXI4 READ DATA 
 In this method, axi4lite read data.
 ```SystemVerilog
-virtual protected task drive_read_data_channel (output bit [31:0] data, output bit error);
+virtual protected task axi4_read_data (output bit [31:0] data, output bit error);
     int axi_lite_ctr;
     for(axi_lite_ctr = 0; axi_lite_ctr <= 62; axi_lite_ctr ++) begin
         @(posedge d5m_camera_vif.clkmm);
@@ -274,5 +274,5 @@ virtual protected task drive_read_data_channel (output bit [31:0] data, output b
         d5m_camera_vif.axi4.RREADY <= d5m_camera_vif.axi4.RVALID;
         @(posedge d5m_camera_vif.clkmm);
     end
-endtask: drive_read_data_channel
+endtask: axi4_read_data
 ```
