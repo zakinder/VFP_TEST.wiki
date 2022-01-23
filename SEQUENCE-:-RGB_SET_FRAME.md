@@ -30,7 +30,9 @@ endfunction: pre_randomize
 
 # METHOD
 ```SystemVerilog
-function void re_gen_cell_box(input int outter_size,inner_size,set_cell_red,set_cell_gre,set_cell_blu,set_incr,cell_set choices);
+function void re_gen_cell_box(input int outter_size,inner_size,set_cell_red,
+set_cell_gre,set_cell_blu,set_incr,cell_set choices);
+
     c_blocker.create_arrays(outter_size);
     c_blocker.per_cols_call(choices,set_incr,set_cell_red,set_cell_gre,set_cell_blu,inner_size);
 endfunction: re_gen_cell_box
