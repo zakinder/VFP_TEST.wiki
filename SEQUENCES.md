@@ -103,3 +103,77 @@ cell_set selected_box;
     }
 
 ```
+
+# NEW CONSTRUCT
+```SystemVerilog
+function new (string name, uvm_component parent);
+    super.new(name, parent);
+endfunction: new
+```
+# METHOD
+```SystemVerilog
+    function void pre_call(input cell_set selected_box,int incre,set_cell_r,set_cell_g,set_cell_b);
+
+    set_cell_red = (set_cell_r + incre + offset_r);
+    set_cell_gre = (incre + offset_g);
+    set_cell_blu = (incre + offset_b);
+    
+    if(selected_box == gre_rand_select) begin
+        red_test = 0;
+        gre_test = $urandom_range(0,6);
+        blu_test = 0;
+    end else if (selected_box == gre_per_select) begin
+        red_test = 0;
+        gre_test = 7;
+        blu_test = 0;
+    end else if (selected_box == rgb_incrementer) begin
+        red_test = 7;
+        gre_test = 7;
+        blu_test = 7;
+    end else if (selected_box == all_select) begin
+        red_test = 0;
+        gre_test = 0;
+        blu_test = 0;
+    end else if (selected_box == red_per_select) begin
+        red_test = 4;
+        gre_test = 0;
+        blu_test = 0;
+    end else if (selected_box == red_rand_select) begin
+        red_test = 0;
+        gre_test = $urandom_range(0,6);
+        blu_test = 0;
+    end else if (selected_box == rgb_000_000_black) begin
+        red_test = 1;
+        gre_test = 3;
+        blu_test = 0;
+    end else if (selected_box == rgb_001_050_dark) begin
+        red_test = 2;
+        gre_test = 2;
+        blu_test = 2;
+    end else if (selected_box == rgb_051_100_med_dark) begin
+        red_test = 3;
+        gre_test = 3;
+        blu_test = 3;
+    end else if (selected_box == rgb_101_150_medium) begin
+        red_test = 4;
+        gre_test = 4;
+        blu_test = 4;
+    end else if (selected_box == rgb_151_200_med_light) begin
+        red_test = 5;
+        gre_test = 5;
+        blu_test = 5;
+    end else if (selected_box == rgb_201_255_light) begin
+        red_test = 6;
+        gre_test = 6;
+        blu_test = 6;
+    end else if (selected_box == rgb_255_255_white) begin
+        red_test = 1;
+        gre_test = 1;
+        blu_test = 1;
+    end else begin
+        red_test = 0;
+        gre_test = 1;
+        blu_test = 0;
+    end
+    endfunction: pre_call
+```
