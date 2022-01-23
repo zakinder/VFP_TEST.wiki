@@ -1,4 +1,3 @@
-# RGB_CELL_UNIT
 
 # CLASS
 ```SystemVerilog
