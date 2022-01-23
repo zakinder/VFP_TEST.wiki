@@ -25,6 +25,7 @@ cell_set selected_box;
 ```
 
 # CONSTRAINT
+Constraint rgb values to reach coverage goal by shaping the random stimulus for interesting corner cases.
 ```SystemVerilog
     constraint c_red_stim {
     if (red_test==0) {
